@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { playlistsData } from "../assets/spotifyDummy";
-import { Play, Heart, MoreVertical, Pause } from "lucide-react";
+import { Play, Heart, MoreVertical, Pause, X } from "lucide-react";
 
 const Playlist = () => {
   const { mood } = useParams();
@@ -18,7 +18,7 @@ const Playlist = () => {
     }
   }, [mood]);
 
-  // Play / Pause handling
+  // Play/Pause handling
   useEffect(() => {
     if (audioRef.current) {
       if (isPlaying) {
@@ -29,13 +29,12 @@ const Playlist = () => {
     }
   }, [isPlaying, currentTrack]);
 
-  // if no playlist available
   if (!playlist) {
     return <p className="text-white text-center mt-20">No playlist found ⚠️</p>;
   }
 
   const handlePlayPlaylist = () => {
-    setCurrentTrack(playlist.tracks[0]); // play the first track
+    setCurrentTrack(playlist.tracks[0]);
     setIsPlaying(true);
   };
 
@@ -44,20 +43,33 @@ const Playlist = () => {
     setIsPlaying(true);
   };
 
+  const handleClosePlayer = () => {
+    setIsPlaying(false);
+    setCurrentTrack(null);
+  };
+
   return (
     <div className="bg-[#131118] text-white min-h-screen flex flex-col">
       <main className="container mx-auto px-6 py-12">
-        {/* Playlist Header */}
+        {/* Playlist Header - changes based on currentTrack */}
         <div className="flex gap-8 mb-12">
           <img
-            src={playlist.cover}
-            alt={playlist.name}
+            src={currentTrack ? currentTrack.cover : playlist.cover}
+            alt={currentTrack ? currentTrack.title : playlist.name}
             className="w-48 h-48 rounded-lg shadow-xl"
           />
           <div>
-            <p className="uppercase text-sm text-[#a69db9]">Playlist</p>
-            <h2 className="text-5xl font-bold mt-2">{playlist.name}</h2>
-            <p className="text-[#a69db9] mt-4">{playlist.description}</p>
+            <p className="uppercase text-sm text-[#a69db9]">
+              {currentTrack ? "Now Playing" : "Playlist"}
+            </p>
+            <h2 className="text-5xl font-bold mt-2">
+              {currentTrack ? currentTrack.title : playlist.name}
+            </h2>
+            <p className="text-[#a69db9] mt-4">
+              {currentTrack
+                ? currentTrack.artist
+                : playlist.description}
+            </p>
             <div className="flex gap-4 mt-6">
               <button
                 onClick={handlePlayPlaylist}
@@ -124,6 +136,7 @@ const Playlist = () => {
       {currentTrack && (
         <footer className="sticky bottom-0 bg-[#18161d]/90 backdrop-blur-sm p-4 mt-auto">
           <div className="container mx-auto flex items-center justify-between">
+            {/* Song Info */}
             <div className="flex items-center gap-4">
               <img
                 src={currentTrack.cover}
@@ -132,10 +145,13 @@ const Playlist = () => {
               />
               <div>
                 <p className="font-bold">{currentTrack.title}</p>
-                <p className="text-sm text-[#a69db9]">{currentTrack.artist}</p>
+                <p className="text-sm text-[#a69db9]">
+                  {currentTrack.artist}
+                </p>
               </div>
             </div>
 
+            {/* Controls */}
             <div className="flex gap-4 items-center">
               <button
                 onClick={() => setIsPlaying(!isPlaying)}
@@ -145,6 +161,15 @@ const Playlist = () => {
               </button>
             </div>
 
+            {/* Close Button */}
+            <button
+              onClick={handleClosePlayer}
+              className="text-gray-400 hover:text-white transition"
+            >
+              <X size={22} />
+            </button>
+
+            {/* Hidden audio element */}
             <audio
               ref={audioRef}
               src={currentTrack.preview_url}

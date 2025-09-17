@@ -1,5 +1,5 @@
-import React from "react";
-import { Play, Pause, SkipBack, SkipForward } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Play, Pause, SkipBack, SkipForward, X } from "lucide-react";
 
 const RecentlyPlayed = () => {
   const tracks = [
@@ -9,6 +9,7 @@ const RecentlyPlayed = () => {
       artist: "The Lumineers · Cleopatra",
       time: "2:40",
       img: "https://picsum.photos/seed/ophelia/200",
+      preview_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     },
     {
       id: 2,
@@ -16,6 +17,7 @@ const RecentlyPlayed = () => {
       artist: "Coldplay · A Head Full of Dreams",
       time: "4:23",
       img: "https://picsum.photos/seed/coldplay/200",
+      preview_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
     },
     {
       id: 3,
@@ -23,6 +25,7 @@ const RecentlyPlayed = () => {
       artist: "Taylor Swift · 1989",
       time: "3:39",
       img: "https://picsum.photos/seed/taylorswift/200",
+      preview_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
     },
     {
       id: 4,
@@ -30,6 +33,7 @@ const RecentlyPlayed = () => {
       artist: "Ed Sheeran · x",
       time: "4:41",
       img: "https://picsum.photos/seed/edsheeran/200",
+      preview_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
     },
     {
       id: 5,
@@ -37,6 +41,7 @@ const RecentlyPlayed = () => {
       artist: "Adele · 25",
       time: "4:55",
       img: "https://picsum.photos/seed/adele/200",
+      preview_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
     },
     {
       id: 6,
@@ -44,8 +49,34 @@ const RecentlyPlayed = () => {
       artist: "Maroon 5 · V",
       time: "3:55",
       img: "https://picsum.photos/seed/maroon5/200",
+      preview_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
     },
   ];
+
+  const [currentTrack, setCurrentTrack] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef(null);
+
+  // Handle Play/Pause control
+  useEffect(() => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.play();
+      } else {
+        audioRef.current.pause();
+      }
+    }
+  }, [isPlaying, currentTrack]);
+
+  const handlePlayTrack = (track) => {
+    setCurrentTrack(track);
+    setIsPlaying(true);
+  };
+
+  const handleClosePlayer = () => {
+    setCurrentTrack(null);
+    setIsPlaying(false);
+  };
 
   return (
     <div
@@ -67,9 +98,11 @@ const RecentlyPlayed = () => {
             {tracks.map((track) => (
               <div
                 key={track.id}
-                className="group flex items-center gap-4 hover:bg-[#2e2839]/60 rounded-lg px-4 py-2 justify-between transition-all duration-300"
+                onClick={() => handlePlayTrack(track)}
+                className="group flex items-center gap-4 hover:bg-[#2e2839]/60 rounded-lg px-4 py-2 justify-between transition-all duration-300 cursor-pointer"
               >
                 <div className="flex items-center gap-4 w-full">
+                  {/* Track Cover */}
                   <div className="relative">
                     <div
                       className="bg-center bg-no-repeat aspect-square bg-cover rounded-md size-12 shadow-lg"
@@ -101,48 +134,73 @@ const RecentlyPlayed = () => {
       </main>
 
       {/* Sticky Footer Player */}
-      <footer className="sticky bottom-0 z-10 w-full px-4 pb-4">
-        <div className="max-w-[960px] mx-auto">
-          <div className="flex flex-col gap-3 rounded-xl bg-[#2e2839]/80 backdrop-blur-md px-4 py-3 shadow-2xl border border-white/10">
-            {/* Player Track Info */}
-            <div className="flex items-center gap-4 overflow-hidden">
-              <div
-                className="bg-center bg-no-repeat aspect-square bg-cover rounded-lg size-14 shrink-0"
-                style={{
-                  backgroundImage: `url(https://picsum.photos/seed/weeknd/200)`,
-                }}
-              ></div>
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-bold truncate">
-                  Can't Feel My Face
-                </p>
-                <p className="text-[#a69db9] text-sm truncate">The Weeknd</p>
+      {currentTrack && (
+        <footer className="sticky bottom-0 z-10 w-full px-4 pb-4">
+          <div className="max-w-[960px] mx-auto">
+            <div className="flex flex-col gap-3 rounded-xl bg-[#2e2839]/80 backdrop-blur-md px-4 py-3 shadow-2xl border border-white/10">
+              {/* Player Track Info */}
+              <div className="flex items-center gap-4 overflow-hidden">
+                <div
+                  className="bg-center bg-no-repeat aspect-square bg-cover rounded-lg size-14 shrink-0"
+                  style={{
+                    backgroundImage: `url(${currentTrack.img})`,
+                  }}
+                ></div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white font-bold truncate">
+                    {currentTrack.title}
+                  </p>
+                  <p className="text-[#a69db9] text-sm truncate">
+                    {currentTrack.artist}
+                  </p>
+                </div>
+                {/* Controls */}
+                <div className="flex items-center gap-2">
+                  <button className="flex items-center justify-center rounded-full size-10 text-white hover:bg-white/10">
+                    <SkipBack size={24} />
+                  </button>
+                  <button
+                    onClick={() => setIsPlaying(!isPlaying)}
+                    className="flex items-center justify-center rounded-full size-12 bg-[var(--primary-color)] text-white shadow-lg hover:bg-opacity-80 transition-all"
+                  >
+                    {isPlaying ? <Pause size={28} /> : <Play size={28} />}
+                  </button>
+                  <button className="flex items-center justify-center rounded-full size-10 text-white hover:bg-white/10">
+                    <SkipForward size={24} />
+                  </button>
+                </div>
+                {/* Close player */}
+                <button
+                  onClick={handleClosePlayer}
+                  className="ml-4 text-gray-400 hover:text-red-400"
+                >
+                  <X size={22} />
+                </button>
               </div>
-              {/* Controls */}
-              <div className="flex items-center gap-2">
-                <button className="flex items-center justify-center rounded-full size-10 text-white hover:bg-white/10">
-                  <SkipBack size={24} />
-                </button>
-                <button className="flex items-center justify-center rounded-full size-12 bg-[var(--primary-color)] text-white shadow-lg hover:bg-opacity-80 transition-all">
-                  <Pause size={28} />
-                </button>
-                <button className="flex items-center justify-center rounded-full size-10 text-white hover:bg-white/10">
-                  <SkipForward size={24} />
-                </button>
-              </div>
-            </div>
 
-            {/* Progress Bar */}
-            <div className="flex items-center gap-2">
-              <p className="text-[#a69db9] text-xs">1:17</p>
-              <div className="w-full bg-white/10 rounded-full h-1.5">
-                <div className="bg-white rounded-full h-1.5 w-[45%]"></div>
+              {/* Progress Bar */}
+              <div className="flex items-center gap-2">
+                <p className="text-[#a69db9] text-xs">0:00</p>
+                <div className="w-full bg-white/10 rounded-full h-1.5">
+                  <div className="bg-white rounded-full h-1.5 w-[45%]"></div>
+                </div>
+                <p className="text-[#a69db9] text-xs">
+                  {currentTrack.time}
+                </p>
               </div>
-              <p className="text-[#a69db9] text-xs">2:23</p>
             </div>
           </div>
-        </div>
-      </footer>
+
+          {/* Hidden audio element */}
+          <audio
+            ref={audioRef}
+            src={currentTrack.preview_url}
+            autoPlay
+            onEnded={() => setIsPlaying(false)}
+            className="hidden"
+          />
+        </footer>
+      )}
     </div>
   );
 };
